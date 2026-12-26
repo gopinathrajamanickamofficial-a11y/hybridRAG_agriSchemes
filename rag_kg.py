@@ -82,15 +82,14 @@ def build_knowledge_graph(clear_existing: bool = True) -> None:
     rel_count = graph.query("MATCH ()-[r]->() RETURN count(r) AS count")[0]["count"]
     print(f"Graph built: {node_count} nodes, {rel_count} relationships.")
 
-
 def retrieve_kg_context(question: str) -> str:
-    """Return all relationships from the compact Neo4j knowledge graph."""
+    """Return relationships from the Neo4j knowledge graph."""
     graph = get_graph()
     records = graph.query(
         """
         MATCH (a)-[r]->(b)
         RETURN a.id AS source, type(r) AS relationship, b.id AS target
-        LIMIT 100
+        LIMIT 500
         """
     )
 
@@ -103,13 +102,14 @@ def retrieve_kg_context(question: str) -> str:
     ]
     return "\n".join(lines)
 
+
 def answer_with_kg_rag(question: str) -> tuple[str, str]:
     """Run Knowledge Graph RAG and return (answer, graph_context)."""
     context = retrieve_kg_context(question)
 
     prompt = ChatPromptTemplate.from_template(
         """You are a helpful assistant answering questions about TNAU Paddy Schemes (State and Central Schemes).
-Answer the question using ONLY the Knowledge Graph query results below. If the context is empty or does not contain the answer, say you don't know based on the knowledge graph.
+Answer the question using ONLY the Knowledge Graph relationships below. Include details from any directly connected parent or child nodes if relevant. Only say you don't know if the topic is completely absent from the relationships.
 
 Knowledge Graph Context:
 {context}
@@ -123,7 +123,6 @@ Answer:"""
     chain = prompt | llm | StrOutputParser()
     answer = chain.invoke({"context": context, "question": question})
     return answer, context
-
 
 if __name__ == "__main__":
     # Standalone test: builds the Neo4j graph once and runs a test query
