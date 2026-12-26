@@ -1,0 +1,32 @@
+# Environment variables & secrets (OpenAI API key, Neo4j credentials)
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Local vector database index (can be rebuilt from tnau_paddy_schemes.md)
+faiss_index/
+
+# Raw scraped HTML / temporary debug files
+raw_schemes.html
+*.log
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# macOS & IDE files
+.DS_Store
+.vscode/
+.idea/
